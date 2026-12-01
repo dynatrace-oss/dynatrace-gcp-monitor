@@ -1,13 +1,24 @@
 # Dynatrace integration for Google Cloud Platform monitoring
 
-> [!IMPORTANT]
-> This integration is in maintenance mode. A new GCP poller is under active development.
-
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/dynatrace-oss/dynatrace-gcp-monitor/badge)](https://scorecard.dev/viewer/?uri=github.com/dynatrace-oss/dynatrace-gcp-monitor)
+
+> [!IMPORTANT]
+> This integration is in maintenance mode: it gets fixes, but no new features.
+> On Dynatrace SaaS, use [GCP Cloud Platform Monitoring](https://docs.dynatrace.com/docs/ingest-from/google-cloud-platform/gcp-onboarding) for new setups.
 
 `dynatrace-gcp-monitor` pulls [Google Cloud metrics](https://cloud.google.com/monitoring/api/metrics_gcp) and [Cloud Logging logs](https://cloud.google.com/logging/docs) into Dynatrace.
 
 It runs as a container on Google Kubernetes Engine in your GCP project and pushes data to Dynatrace. Logs reach it through a Cloud Logging sink and a Pub/Sub subscription. See the [architecture overview](./docs/k8s.md) for details.
+
+## Which integration to use
+
+| | [GCP Cloud Platform Monitoring](https://docs.dynatrace.com/docs/ingest-from/google-cloud-platform/gcp-onboarding) | `dynatrace-gcp-monitor` (this repository) |
+|---|---|---|
+| Use it for | New setups on Dynatrace SaaS | Dynatrace Managed, or deployments that already run it |
+| Dynatrace environments | SaaS only | SaaS and Managed |
+| Where it runs | In Dynatrace. It reads metrics and topology through a GCP service account that Dynatrace impersonates. | In your GCP project, as a GKE workload that you deploy and upgrade with Helm |
+| Logs | Optional: log sink, Pub/Sub topic and Dataflow job in your project | Log sink and Pub/Sub subscription, processed by the same GKE workload |
+| Get started | [Create a GCP connection](https://docs.dynatrace.com/docs/ingest-from/google-cloud-platform/create-your-first-connection/introduction-create-a-gcp-connection) | [Deployment](#deployment) |
 
 ## Deployment
 
@@ -16,6 +27,8 @@ Each [release](https://github.com/dynatrace-oss/dynatrace-gcp-monitor/releases) 
 For step-by-step instructions, see [Deploy on Google Kubernetes Engine](https://www.dynatrace.com/support/help/shortlink/deploy-k8) in the Dynatrace documentation.
 
 ## Pricing
+
+With classic licensing (Davis data units):
 
 - Ingested metrics consume DDUs. For details, see [GCP service monitoring consumption](https://www.dynatrace.com/support/help/shortlink/metric-cost-calculation#which-built-in-metrics-consume-ddus).
 - Ingested logs consume DDUs. For details, see [Log monitoring consumption](https://www.dynatrace.com/support/help/shortlink/calculate-log-consumption).
@@ -29,7 +42,6 @@ If you don't find a solution, [contact Dynatrace support](https://www.dynatrace.
 
 - [Architecture overview of Kubernetes deployment](./docs/k8s.md)
 - [Monitoring multiple projects](https://www.dynatrace.com/support/help/shortlink/gcp-projects)
-- [Expand monitoring in a Kubernetes container](https://www.dynatrace.com/support/help/shortlink/expand-k8s)
 - [Self-monitoring in Google Cloud for metrics](https://www.dynatrace.com/support/help/shortlink/self-mon-gcp)
 - [Self-monitoring for logs](./docs/sfm_log.MD)
 - [Dynatrace Azure Log Forwarder](https://github.com/dynatrace-oss/dynatrace-azure-log-forwarder)
