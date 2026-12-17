@@ -6,13 +6,13 @@ RUN pip install --no-cache-dir --only-binary=:all: --require-hashes --prefix=/in
 
 FROM python:3.12-slim
 
-# aiohttp verifies TLS against the system CA store, so take trust store fixes (such as CA distrusts)
-# at build time instead of waiting for the base image to be rebuilt. zlib1g gets the same treatment:
-# Debian ships its security fixes in trixie-security well before the python image is rebuilt.
+# Debian ships security fixes (OS libraries, CA trust store) in trixie-security weeks before the
+# python image is rebuilt, so take them all at build time. upgrade never adds or removes packages,
+# and the interpreter lives in /usr/local, so apt does not touch it.
 # The runtime never runs pip, and its vendored libraries (urllib3, msgpack, setuptools) would
 # otherwise carry their CVEs into the image.
 RUN apt-get update \
-    && apt-get install -y --no-install-recommends --only-upgrade ca-certificates zlib1g \
+    && apt-get upgrade -y --no-install-recommends \
     && rm -rf /var/lib/apt/lists/* \
     && pip uninstall -y pip
 
